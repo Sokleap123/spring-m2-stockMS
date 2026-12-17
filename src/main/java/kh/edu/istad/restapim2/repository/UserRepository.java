@@ -1,44 +1,41 @@
 package kh.edu.istad.restapim2.repository;
 
-import kh.edu.istad.restapim2.model.User; // Fixed package path
-import org.springframework.stereotype.Repository;
+import kh.edu.istad.restapim2.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-@Repository
-public class UserRepository {
+import static javax.swing.text.html.HTML.Tag.SELECT;
 
-    private List<User> users;
+public interface UserRepository extends JpaRepository<User, UUID> {
 
-    public UserRepository(){
-        users = new ArrayList<>();
-        User usrAdmin = new User(UUID.randomUUID(), "Administrator", "Admin", "qwer", true);
-        User usrEditor = new User(UUID.randomUUID(), "Editor", "editor", "qwer", false);
-        User usrCustomer = new User(UUID.randomUUID(), "JingJork", "jingjjork", "qwer", true);
+    @Query(value = """
+        SELECT EXISTS (
+            SELECT 1
+            FROM m2_users
+            WHERE username = :username
+        )
+        """, nativeQuery = true)
+    boolean existsByUsername(@Param("username") String username);
+//    /**
+//     * SELECT EXISTS(
+//     *     SELECT *
+//     *     FROM m2_users
+//     *     WHERE id = '2dddbea3-6799-481a-be05-db67665a8238'
+//     * );
+//     */
+//    boolean existsByUsername(String username);
 
-        users.add(usrAdmin);
-        users.add(usrEditor);
-        users.add(usrCustomer);
-    }
+    // Expected result -> Single -> Optional<SingleObject>
+    Optional<User> findByUsername(String username);
 
-    public List<User> selectAll() {
-        return users;
-    }
+    Optional<User> findByUsernameAndIsActive(String username, Boolean isActive);
 
-    public Optional<User> selectById(UUID id) {
-        return users.stream()
-                .filter(user -> user.getId().equals(id))
-                .findFirst();
-    }
+    // Expected result -> List
+    List<User> findByIsActive(Boolean isActive);
 
-    public void insert(User user) {
-        users.add(user);
-    }
-
-    public void deleteById(UUID id) {
-        users.removeIf(user -> user.getId().equals(id));
-    }
 }
